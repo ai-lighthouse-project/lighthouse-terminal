@@ -1,7 +1,7 @@
 # Terminal
 
-Your own shell in a folder, beside your actors: your login shell, started where a new actor there would start (the
-new-tab page's directory, or an actor's own when you add it to one), in a panel drawn by
+Your own shell in a folder, beside your agents: your login shell, started where a new agent there would start (the
+new-tab page's directory, or an agent's own when you add it to one), in a panel drawn by
 [xterm.js](https://xtermjs.org) with the platform's terminal colours, light or dark. Close its panel and the shell
 runs on; open it again and it draws what the shell printed. Close the Terminal and its shell is hung up, with
 everything it runs, as a terminal window's is. It has no tools and tells agents nothing: it is yours.

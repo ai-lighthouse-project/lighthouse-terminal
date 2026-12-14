@@ -7,7 +7,7 @@
 name = "terminal"
 label = "Terminal"
 version = "1"
-description = "your own shell in a folder, beside your actors"
+description = "your own shell in a folder, beside your agents"
 instances = "many"
 access = "task"
 on_task = "folder"

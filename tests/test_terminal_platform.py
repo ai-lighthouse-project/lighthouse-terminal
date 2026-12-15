@@ -1,9 +1,9 @@
 """Terminal against a real platform (galaxia.testing): installed from this folder, its backend a process of
 its own, started by the platform as it opens an instance as the page opens one -- a shell started in the instance's
 folder; what it prints streamed to its panel over the app's own origin (frames, as galaxia.stream reads them); keys typed
-and echoed; its size; its environment the platform's, less what ties it to Galaxia or to the agent session the
+and echoed; its size; its environment the platform's, less what ties it to Lighthouse or to the agent session the
 platform runs in; ended, with what it runs, when its instance closes, and when the app's process ends with the
-platform; its own exit told -- a clean one closes its instance, where this Galaxia serves instances.close; a failed
+platform; its own exit told -- a clean one closes its instance, where this Lighthouse serves instances.close; a failed
 one leaves it open, its panel told."""
 
 import http.client
@@ -111,8 +111,8 @@ class PlatformTest(HomeBase):
         got = re.search(rb"\nENV:(\{.*\})\r\n", out.until(re.compile(rb"\nENV:\{.*\}\r\n")))
         env = json.loads(got.group(1))
         # what the app takes out of what the platform runs in: shell.DROPPED -- the agent session the platform was
-        # started in (above, among it), what Galaxia set for the app's process (GALAXIA_APP, ...) --, an
-        # ANTHROPIC_BASE_URL pointed at ag's hook server, and Galaxia's library, which it put first on PYTHONPATH
+        # started in (above, among it), what Lighthouse set for the app's process (GALAXIA_APP, ...) --, an
+        # ANTHROPIC_BASE_URL pointed at ag's hook server, and Lighthouse's library, which it put first on PYTHONPATH
         self.assertEqual(sorted(set(env) & shell.DROPPED), [])
         self.assertNotIn("ANTHROPIC_BASE_URL", env)
         library = os.path.realpath(backend.LIBRARY)

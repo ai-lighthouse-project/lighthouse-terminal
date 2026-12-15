@@ -1,6 +1,6 @@
 """Terminal's backend on FakeGalaxia (galaxia_app.testing): each instance one shell, started as it opens in its folder,
 a login shell; what it prints streamed and kept, so a panel that comes back draws it again; keys typed and echoed; its
-size; its environment cleaned of Galaxia's and an agent's; it hung up, with everything it runs, as a terminal window
+size; its environment cleaned of Lighthouse's and an agent's; it hung up, with everything it runs, as a terminal window
 closed hangs up its own, when its instance closes and when the app ends, not when its task sleeps; its own exit told --
 a clean one closes its instance where the platform serves instances.close, a failed one leaves it open, its panels
 told how it ended -- and started again. And the processes of a session (shell.session), read from Linux's /proc -- a
@@ -127,7 +127,7 @@ class TerminalTest(TempHome):
         self.env.update({name: "x" for name in shell.DROPPED})
         self.env.update({
             "ANTHROPIC_BASE_URL": "http://127.0.0.1:4118/h/g/",         # an agent's model, through ag's hook server
-            "PYTHONPATH": os.pathsep.join([backend.LIBRARY, "/theirs"]),  # Galaxia's galaxia_app first, for the app
+            "PYTHONPATH": os.pathsep.join([backend.LIBRARY, "/theirs"]),  # Lighthouse's galaxia_app first, for the app
             "TERM": "dumb",
         })
         fake = self.make()
@@ -236,7 +236,7 @@ class TerminalTest(TempHome):
         self.assertNotIn(backend.CLOSE, [c for c, _ in fake.calls])
         self.assertIn(inst.id, fake.platform.instances)
 
-    @unittest.skipUnless(backend.CLOSE in definition.CALLS, "this Galaxia's protocol has no instances.close (1.3)")
+    @unittest.skipUnless(backend.CLOSE in definition.CALLS, "this Lighthouse's protocol has no instances.close (1.3)")
     def test_a_clean_exit_closes_its_instance_where_the_platform_can(self):
         inst = self.fake.open(folder=self.work)
         self.assertEqual(self.ended(self.fake, inst, b"exit 0\r").exited()["exited"], 0)
@@ -273,7 +273,7 @@ class TerminalTest(TempHome):
         with unittest.mock.patch.dict(os.environ, {"HOME": self.home_dir}):
             os.makedirs(os.path.join(self.home_dir, "proj"))
             # (a defence: the new-tab page names its directory as it shows it, ~/proj, which a platform older than
-            # Galaxia f213e639 took as a path from its own folder)
+            # Lighthouse f213e639 took as a path from its own folder)
             inst = self.fake.open(folder=os.path.join(self.work, "~", "proj"))
             out = self.out(inst)
             out.ready()

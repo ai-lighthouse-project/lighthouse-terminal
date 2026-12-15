@@ -1,5 +1,5 @@
 // What the Terminal app's browser tests share: a Terminal opened from the new-tab page (its "Or open" row: the app's
-// button, its own mark) -- the Launcher's, in its frame (Galaxia's own app of the new_tab slot), or, a Galaxia from before
+// button, its own mark) -- the Launcher's, in its frame (Lighthouse's own app of the new_tab slot), or, a Lighthouse from before
 // it, the page's own -- in a folder the test makes, given as its directory there (its Directory box: the test home's
 // actors work in a folder that is not there, which it would open the Terminal in); its pane and panel; what its terminal
 // shows (xterm's buffer, read in the panel: the panel keeps its terminal at window.terminal); and keys typed once the
@@ -13,7 +13,7 @@ import { CLAUDE, GATHERER, open } from "./galaxia/home";
 
 export const pane = (page: Page) => page.locator("#top-row > .app-pane[data-app=terminal]");
 export const panel = (page: Page) => pane(page).frameLocator("iframe");
-/** The new tab's page in sight: the Launcher's frame, or the page's own (a Galaxia from before the Launcher). */
+/** The new tab's page in sight: the Launcher's frame, or the page's own (a Lighthouse from before the Launcher). */
 export async function newTab(page: Page): Promise<FrameLocator | Locator> {
   const launcher = page.locator(".work > .lay-empty.slotted:not([hidden]) > .app-pane[data-app=launcher]:not([hidden])");
   const own = page.locator(".work > .lay-empty.nt:not([hidden])");
@@ -21,7 +21,7 @@ export async function newTab(page: Page): Promise<FrameLocator | Locator> {
   return (await launcher.count()) ? launcher.frameLocator("iframe") : own;
 }
 
-/** The list of actors where Galaxia draws it: the Sidebar's frame, in the list's column -- or, a Galaxia from before it,
+/** The list of actors where Lighthouse draws it: the Sidebar's frame, in the list's column -- or, a Lighthouse from before it,
  * the page itself. */
 export async function list(page: Page): Promise<Page | FrameLocator> {
   const sidebar = "#slot-side > .app-pane[data-app=sidebar] > iframe";

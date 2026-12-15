@@ -1,7 +1,7 @@
-"""What a shell runs in (shell.py's `environment`): the app process's environment, less what ties it to Galaxia or to an
+"""What a shell runs in (shell.py's `environment`): the app process's environment, less what ties it to Lighthouse or to an
 agent, and a terminal's own. The app may import only galaxia_app, so it names those itself (shell.DROPPED); these say
-what each list holds and how the paths Galaxia puts first for the app are taken out, on made-up environments. That a
-real platform's app process gives a shell nothing of Galaxia's, and loses nothing of the user's, is
+what each list holds and how the paths Lighthouse puts first for the app are taken out, on made-up environments. That a
+real platform's app process gives a shell nothing of Lighthouse's, and loses nothing of the user's, is
 test_terminal_platform.py's `test_its_environment_is_the_platforms_less_galaxia_and_agents`."""
 
 import os
@@ -44,7 +44,7 @@ class EnvironmentTest(unittest.TestCase):
         self.assertEqual(env, {"PATH": "/usr/bin", "HOME": "/h", "TERM": "xterm-256color", "COLORTERM": "truecolor",
                                "PWD": "/w", "SHELL": "/bin/zsh"})
         env = shell.environment({"PYTHONPATH": os.pathsep.join(["/galaxia/lib", "/theirs"])}, "/w", "/bin/sh",
-                                "/galaxia/lib", app)               # on Galaxia's Python: its library first
+                                "/galaxia/lib", app)               # on Lighthouse's Python: its library first
         self.assertEqual(env["PYTHONPATH"], "/theirs")
 
     def test_the_users_own_are_kept(self):

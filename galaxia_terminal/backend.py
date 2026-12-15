@@ -36,7 +36,7 @@ from . import shell as shells
 
 #: The app's own folder (its app.toml's): its environment, if it has one, is <it>/.venv.
 APP_FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-#: The folder the galaxia_app it runs on is in: what Galaxia puts first on PYTHONPATH for an app on its own Python.
+#: The folder the galaxia_app it runs on is in: what Lighthouse puts first on PYTHONPATH for an app on its own Python.
 LIBRARY = os.path.dirname(os.path.dirname(os.path.abspath(galaxia_app.__file__)))
 #: The call that closes an instance (protocol 1.3), used only where the platform says it serves it.
 CLOSE = "instances.close"
@@ -110,9 +110,9 @@ class Terminal:
         no such folder."""
         folder = os.path.abspath(os.path.expanduser(here.instance.folder or "~"))
         if not os.path.isdir(folder):
-            # A defence, for a platform older than Galaxia f213e639: the new-tab page names its directory as it shows
+            # A defence, for a platform older than Lighthouse f213e639: the new-tab page names its directory as it shows
             # it, ~/..., which such a platform took as a path from its own folder, <its folder>/~/... -- that folder of
-            # the home is meant. Galaxia now expands ~ itself, so a folder never comes so.
+            # the home is meant. Lighthouse now expands ~ itself, so a folder never comes so.
             parts = folder.split(os.sep)
             if "~" in parts:
                 home = os.path.join(os.path.expanduser("~"), *parts[len(parts) - parts[::-1].index("~"):])

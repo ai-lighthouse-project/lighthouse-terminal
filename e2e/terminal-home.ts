@@ -38,11 +38,12 @@ export async function openTerminal(page: Page, dir: string) {
   await (await list(page)).locator("#agents .agent", { hasText: CLAUDE }).click();
   await page.locator(".lay-tab-add").click();
   const tab = await newTab(page);
-  await tab.locator('.nt-chip[data-pop="nt:dir"]').click();
-  const box = tab.getByRole("textbox", { name: "Working directory" });
-  await box.fill(dir);
-  await box.press("Enter");
-  const where = (await tab.locator('.nt-chip[data-pop="nt:dir"] .val').textContent()) || "";
+  await tab.locator('.nt-chip[data-pop="nt:where"]').click(); // (the Launcher's Where: machine and folder in one box)
+  const box = tab.getByRole("dialog", { name: "Where it works" });
+  await box.getByRole("textbox", { name: "Working directory" }).fill(dir);
+  await box.getByRole("button", { name: "Use" }).click();
+  await expect(box).toHaveCount(0);
+  const where = (await tab.locator('.nt-chip[data-pop="nt:where"] .val').textContent()) || "";
   const button = tab.locator(".nt-app", { has: tab.locator("img.app-mark"), hasText: "Terminal" });
   await expect(button).toHaveCount(1);
   await button.click();

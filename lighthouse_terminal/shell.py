@@ -40,16 +40,16 @@ COLS, ROWS = (20, 500), (5, 200)        # the sizes a terminal may be: least and
 HANG_UP_WAIT = 2.0                      # seconds a shell hung up is waited for to end (it may not: as in a window)
 PROC = "/proc"                          # Linux's processes, a folder each (elsewhere, macOS's: `ps`)
 
-#: What Lighthouse sets for an app's process (galaxia/platform/src/apps/backends/process.ts's `environment`, galaxia_app's
+#: What Lighthouse sets for an app's process (lighthouse/platform/src/apps/backends/process.ts's `environment`, lighthouse_app's
 #: NAME_ENV and CLOCK_ENV): the app's name, which marks a process the platform started as an app; a test platform's
 #: clock; and Python's unbuffered output, the app's stdout being the protocol's. None of it the user's.
-GALAXIA = ("GALAXIA_APP", "GALAXIA_CLOCK_BEHIND", "PYTHONUNBUFFERED")
-#: Who an agent's commands run as, and which platform delivers their messages (Lighthouse's galaxia/agents/model/agent.py:
+LIGHTHOUSE = ("LIGHTHOUSE_APP", "LIGHTHOUSE_CLOCK_BEHIND", "PYTHONUNBUFFERED")
+#: Who an agent's commands run as, and which platform delivers their messages (Lighthouse's lighthouse/agents/model/agent.py:
 #: ACTOR_VAR, PLATFORM_VAR): an agent's, never a terminal of the user's.
-AGENT = ("GALAXIA_AGENT", "GALAXIA_PLATFORM")
+AGENT = ("LIGHTHOUSE_AGENT", "LIGHTHOUSE_PLATFORM")
 #: The variables a harness's session sets for what runs in it (harness_kit's `session_env`: Claude Code's), and the one
-#: `galaxia actors` also reads an agent by (CODEX_THREAD_ID: codex's thread): a platform started in an agent's session
-#: passes them on, and in the user's shell `galaxia` would take itself to run as that agent.
+#: `lighthouse actors` also reads an agent by (CODEX_THREAD_ID: codex's thread): a platform started in an agent's session
+#: passes them on, and in the user's shell `lighthouse` would take itself to run as that agent.
 HARNESS = ("CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT", "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_SESSION_ID",
            "CLAUDE_CODE_MESSAGING_SOCKET", "CLAUDE_CODE_MESSAGING_TOKEN", "CLAUDE_CODE_SESSION_ATTENDED",
            "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_EXECPATH", "CODEX_THREAD_ID")
@@ -57,7 +57,7 @@ HARNESS = ("CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT", "CLAUDE_CODE_CHILD_SESSI
 #: before: not this terminal's.
 OUTER_TERMINAL = ("TMUX", "TMUX_PANE", "STY", "TERM_PROGRAM", "TERM_PROGRAM_VERSION", "TERM_SESSION_ID", "WINDOWID",
                   "VTE_VERSION", "KITTY_WINDOW_ID", "WEZTERM_PANE", "ITERM_SESSION_ID", "OLDPWD")
-DROPPED = frozenset(GALAXIA + AGENT + HARNESS + OUTER_TERMINAL)
+DROPPED = frozenset(LIGHTHOUSE + AGENT + HARNESS + OUTER_TERMINAL)
 #: What the shell is told of its terminal: xterm.js's, which draws 256 colours and 24-bit ones.
 TERMINAL = {"TERM": "xterm-256color", "COLORTERM": "truecolor"}
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
@@ -97,7 +97,7 @@ def _hooked(url: str) -> bool:
 def environment(environ: Mapping[str, str], cwd: str, program: str, library: Optional[str] = None,
                 app_folder: Optional[str] = None) -> Dict[str, str]:
     """The shell's environment: `environ` (the app process's) less DROPPED; less what Lighthouse put first for the app --
-    `library` (the folder its galaxia_app is in) first on PYTHONPATH, for an app on Lighthouse's own Python; the app's own
+    `library` (the folder its lighthouse_app is in) first on PYTHONPATH, for an app on Lighthouse's own Python; the app's own
     environment (`app_folder`/.venv) as VIRTUAL_ENV, its bin first on PATH -- and an ANTHROPIC_BASE_URL pointed at ag's
     hook server; with a terminal's own: TERM, COLORTERM, PWD, SHELL."""
     env = {k: v for k, v in environ.items() if k not in DROPPED}
@@ -353,5 +353,5 @@ class Shell:
             self.changed.notify_all()
 
 
-__all__ = ["AVAILABLE", "KEEP", "COLS", "ROWS", "HANG_UP_WAIT", "GALAXIA", "AGENT", "HARNESS", "OUTER_TERMINAL",
+__all__ = ["AVAILABLE", "KEEP", "COLS", "ROWS", "HANG_UP_WAIT", "LIGHTHOUSE", "AGENT", "HARNESS", "OUTER_TERMINAL",
            "DROPPED", "TERMINAL", "login_shell", "environment", "clamp", "session", "Shell"]

@@ -1,6 +1,6 @@
 // The Terminal panel: the instance's shell, drawn by xterm.js (vendor/xterm.js, src/build.mjs's bundle) as the
 // platform's page drew its own terminals -- its font, its colours on the theme's (following light and dark), fitted to
-// the panel's frame, links it prints opened as the page opened a terminal's. Its backend's routes (galaxia_terminal/
+// the panel's frame, links it prints opened as the page opened a terminal's. Its backend's routes (lighthouse_terminal/
 // backend.py): what the shell prints read as a stream of frames from the byte drawn last (`out`: all that is kept at
 // first, so a panel that comes back draws the screen), each {at, reset} and its bytes, its end {exited}; what is typed
 // or pasted sent as bytes (`in`), one request at a time, what is typed meanwhile together in the next; the terminal's
@@ -47,7 +47,7 @@ const dropBareMoves = (d) => (d.includes("\x1b[<") ? d.replace(BARE_MOVE, (m, b)
 
 const RETRY = [500, 1000, 2000, 5000];  // ms before its stream is opened again, its last ended unasked (a restart)
 
-const galaxia = await Galaxia.connect();
+const lighthouse = await Lighthouse.connect();
 const host = $("term");
 const term = new Terminal({
   cursorBlink: true,
@@ -89,7 +89,7 @@ const st = {
 async function follow() {
   if (st.stream || st.hidden || st.exited !== null) return;
   clearTimeout(st.retry);
-  const s = galaxia.stream("out", { since: st.at, shell: st.shell, cols: term.cols, rows: term.rows });
+  const s = lighthouse.stream("out", { since: st.at, shell: st.shell, cols: term.cols, rows: term.rows });
   st.stream = s;
   document.body.dataset.stream = "on";  // (whether it is read now: its tests look)
   let first = true,
@@ -170,7 +170,7 @@ $("again").addEventListener("click", async () => {
   const b = $("again");
   b.disabled = true;
   try {
-    await galaxia.request("start", { cols: term.cols, rows: term.rows });
+    await lighthouse.request("start", { cols: term.cols, rows: term.rows });
     st.exited = null;
     st.stream?.close();
     st.stream = null;
@@ -208,7 +208,7 @@ async function send() {
       at += p.length;
     }
     try {
-      await galaxia.request("in", all);
+      await lighthouse.request("in", all);
     } catch {
       /* its stream says how it went */
     }
@@ -231,7 +231,7 @@ async function sizeSoon() {
   try {
     while (st.running && sized !== `${term.cols}x${term.rows}`) {
       const want = `${term.cols}x${term.rows}`;
-      await galaxia.request("size", { cols: term.cols, rows: term.rows }).catch(() => {});
+      await lighthouse.request("size", { cols: term.cols, rows: term.rows }).catch(() => {});
       sized = want;
     }
   } finally {
@@ -295,7 +295,7 @@ term.attachCustomKeyEventHandler((ev) => !(ev.ctrlKey && !ev.metaKey && !ev.altK
  * -- `bodyKey` gives them to the terminal. */
 function focus() {
   term.focus();
-  if (galaxia.has("ui.requestFocus")) galaxia.ui.requestFocus().then(() => term.focus(), () => {});
+  if (lighthouse.has("ui.requestFocus")) lighthouse.ui.requestFocus().then(() => term.focus(), () => {});
 }
 
 /** A key that comes to the panel while nothing in it is focused (its frame has the keys, its terminal not: above) is the
@@ -325,7 +325,7 @@ window.addEventListener("keydown", bodyKey, true);
  * one from a terminal of its own -- in a window of the browser's, once asked. */
 function openLink(ev, uri) {
   if (/^ag:\/\//i.test(uri)) {
-    galaxia.ui.link(uri).catch(() => {});
+    lighthouse.ui.link(uri).catch(() => {});
     return;
   }
   if (!/^https?:\/\//i.test(uri)) return;
@@ -341,7 +341,7 @@ function openLink(ev, uri) {
   }
 }
 
-galaxia.ui.theme(() => {
+lighthouse.ui.theme(() => {
   term.options.theme = theme();
 });
 

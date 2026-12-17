@@ -3,9 +3,9 @@
 // reloaded, drawing what the shell printed; out of sight a while, then shown, drawing what came meanwhile; its colours
 // the theme's, light and dark; the page's own keys passed back to it and the shell's kept, and keys that come to its
 // frame with nothing in it focused (as WebKit opens it) the terminal's; a failed exit shown, a clean one closing it.
-import { appOrigin, closePanel, expect, test } from "./galaxia/test";
-import { GATHERER } from "./galaxia/home";
-import { pickTheme } from "./galaxia/app-panels";
+import { appOrigin, closePanel, expect, test } from "./lighthouse/test";
+import { GATHERER } from "./lighthouse/home";
+import { pickTheme } from "./lighthouse/app-panels";
 import {
   clickIn,
   folder,

@@ -8,8 +8,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Frame, FrameLocator, Locator, Page } from "@playwright/test";
-import { appFrame, expect } from "./galaxia/test";
-import { CLAUDE, GATHERER, open } from "./galaxia/home";
+import { appFrame, expect } from "./lighthouse/test";
+import { CLAUDE, GATHERER, open } from "./lighthouse/home";
 
 export const pane = (page: Page) => page.locator("#top-row > .app-pane[data-app=terminal]");
 export const panel = (page: Page) => pane(page).frameLocator("iframe");
@@ -29,7 +29,7 @@ export async function list(page: Page): Promise<Page | FrameLocator> {
 }
 
 /** A folder of the test's own, its real path (macOS's /var is /private/var: the shell's pwd says the real one). */
-export const folder = (): string => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "galaxia-terminal-")));
+export const folder = (): string => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "lighthouse-terminal-")));
 
 /** A Terminal opened from a new tab's page, in `dir` (its directory typed in the page's Directory box): its panel ready
  * (its first frame drawn) -> its frame and its instance's id, and the directory the new tab's page showed. */

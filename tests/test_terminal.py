@@ -1,4 +1,4 @@
-"""Terminal's backend on FakeGalaxia (galaxia_app.testing): each instance one shell, started as it opens in its folder,
+"""Terminal's backend on FakeLighthouse (lighthouse_app.testing): each instance one shell, started as it opens in its folder,
 a login shell; what it prints streamed and kept, so a panel that comes back draws it again; keys typed and echoed; its
 size; its environment cleaned of Lighthouse's and an agent's; it hung up, with everything it runs, as a terminal window
 closed hangs up its own, when its instance closes and when the app ends, not when its task sleeps; its own exit told --
@@ -16,10 +16,10 @@ import time
 import unittest
 import unittest.mock
 
-from galaxia_app import Invalid, definition
-from galaxia_app.testing import FakeGalaxia, hello
+from lighthouse_app import Invalid, definition
+from lighthouse_app.testing import FakeLighthouse, hello
 
-from galaxia_terminal import backend, shell
+from lighthouse_terminal import backend, shell
 from helpers import FOLDER, Output, TempHome, gone, pid_of, plain_environ, started
 
 #: A program that leaves the terminal's session (as a daemon does: forked, setsid) and runs on, its pid printed first.
@@ -55,7 +55,7 @@ class TerminalTest(TempHome):
 
     def make(self, calls=None):
         held = []
-        fake = FakeGalaxia(lambda g: held.append(backend.setup(g, self.env)), folder=FOLDER, calls=calls)
+        fake = FakeLighthouse(lambda g: held.append(backend.setup(g, self.env)), folder=FOLDER, calls=calls)
         fake.terminal = held[0]
         self.addCleanup(fake.terminal.end_all)
         self.addCleanup(fake.close)
@@ -123,11 +123,11 @@ class TerminalTest(TempHome):
         status, got = self.fake.json(inst, "POST", "size", {"cols": "wide"})
         self.assertEqual((status, got["error"]), (400, "invalid"))
 
-    def test_its_environment_has_nothing_of_galaxia_nor_of_an_agent(self):
+    def test_its_environment_has_nothing_of_lighthouse_nor_of_an_agent(self):
         self.env.update({name: "x" for name in shell.DROPPED})
         self.env.update({
             "ANTHROPIC_BASE_URL": "http://127.0.0.1:4118/h/g/",         # an agent's model, through ag's hook server
-            "PYTHONPATH": os.pathsep.join([backend.LIBRARY, "/theirs"]),  # Lighthouse's galaxia_app first, for the app
+            "PYTHONPATH": os.pathsep.join([backend.LIBRARY, "/theirs"]),  # Lighthouse's lighthouse_app first, for the app
             "TERM": "dumb",
         })
         fake = self.make()
@@ -192,10 +192,10 @@ class TerminalTest(TempHome):
             out.ready()
             typed = self.typer(inst)
             pids += [pid_of(out, typed), started(out, typed, "(sleep 300 & echo lg-$! -lg)", "lg")]
-        self.fake.terminal.end_all()                             # what follows galaxia.run() in its program
+        self.fake.terminal.end_all()                             # what follows lighthouse.run() in its program
         for pid in pids:
             self.assertTrue(gone(pid), f"{pid} still runs")
-        self.assertRaises(Invalid, self.fake.terminal.start, self.fake.galaxia.at(inst))   # and none started after
+        self.assertRaises(Invalid, self.fake.terminal.start, self.fake.lighthouse.at(inst))   # and none started after
 
     def test_a_task_closed_leaves_its_shell_running(self):
         inst = self.fake.open(folder=self.work)
@@ -260,7 +260,7 @@ class TerminalTest(TempHome):
 
     def test_a_shell_its_backend_doesnt_have_is_started_as_its_panel_asks(self):
         inst = self.fake.open(folder=self.work)
-        self.fake.terminal.close(self.fake.galaxia.at(inst))     # as after the app's process started again
+        self.fake.terminal.close(self.fake.lighthouse.at(inst))     # as after the app's process started again
         out = self.out(inst, since=1234, shell="the-one-before", cols=81, rows=21)
         out.ready()
         self.assertTrue(out.first()["reset"])

@@ -1,5 +1,5 @@
-"""Terminal's backend as its own process, started as the platform starts it (its manifest's command, GALAXIA_APP set)
-and served by galaxia_app's FakePlatform over its stdin and stdout: its shells are ended with it -- its stdin closed (the
+"""Terminal's backend as its own process, started as the platform starts it (its manifest's command, LIGHTHOUSE_APP set)
+and served by lighthouse_app's FakePlatform over its stdin and stdout: its shells are ended with it -- its stdin closed (the
 platform's stop), or SIGTERM (the platform's, after that) -- since each is in a session of its own, which the
 platform's signals to the app's process group never reach."""
 
@@ -11,9 +11,9 @@ import sys
 import threading
 import unittest
 
-from galaxia_app.manifest import load
-from galaxia_app.protocol import Stream
-from galaxia_app.testing import FakePlatform
+from lighthouse_app.manifest import load
+from lighthouse_app.protocol import Stream
+from lighthouse_app.testing import FakePlatform
 
 from helpers import FOLDER, Output, TempHome, gone, pid_of, plain_environ
 
@@ -21,8 +21,8 @@ from helpers import FOLDER, Output, TempHome, gone, pid_of, plain_environ
 class ProcessTest(TempHome):
     def setUp(self):
         super().setUp()
-        env = plain_environ(self.home_dir, GALAXIA_APP="terminal")
-        self.proc = subprocess.Popen([sys.executable, "-m", "galaxia_terminal.backend"], cwd=FOLDER,
+        env = plain_environ(self.home_dir, LIGHTHOUSE_APP="terminal")
+        self.proc = subprocess.Popen([sys.executable, "-m", "lighthouse_terminal.backend"], cwd=FOLDER,
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
                                      start_new_session=True)
         self.log = []

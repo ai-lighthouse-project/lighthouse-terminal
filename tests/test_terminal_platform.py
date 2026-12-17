@@ -1,6 +1,6 @@
-"""Terminal against a real platform (galaxia.testing): installed from this folder, its backend a process of
+"""Terminal against a real platform (lighthouse.testing): installed from this folder, its backend a process of
 its own, started by the platform as it opens an instance as the page opens one -- a shell started in the instance's
-folder; what it prints streamed to its panel over the app's own origin (frames, as galaxia.stream reads them); keys typed
+folder; what it prints streamed to its panel over the app's own origin (frames, as lighthouse.stream reads them); keys typed
 and echoed; its size; its environment the platform's, less what ties it to Lighthouse or to the agent session the
 platform runs in; ended, with what it runs, when its instance closes, and when the app's process ends with the
 platform; its own exit told -- a clean one closes its instance, where this Lighthouse serves instances.close; a failed
@@ -14,10 +14,10 @@ import socket
 import sys
 import unittest.mock
 
-from galaxia.testing import Platform, HomeBase, until
-from galaxia_app import definition, frames
+from lighthouse.testing import Platform, HomeBase, until
+from lighthouse_app import definition, frames
 
-from galaxia_terminal import backend, shell
+from lighthouse_terminal import backend, shell
 from helpers import FOLDER, Output, gone, pid_of, started
 
 #: Variables of the user's own, the platform started with them: a shell has them as they were.
@@ -57,7 +57,7 @@ class PlatformTest(HomeBase):
         os.makedirs(self.work)
         home = os.path.join(self.tmp.name, "user")
         os.makedirs(home)
-        agent = {"GALAXIA_AGENT": "c1", "GALAXIA_PLATFORM": "http://127.0.0.1:1", "CLAUDECODE": "1",
+        agent = {"LIGHTHOUSE_AGENT": "c1", "LIGHTHOUSE_PLATFORM": "http://127.0.0.1:1", "CLAUDECODE": "1",
                  "CLAUDE_CODE_SESSION_ID": "s-1", "CODEX_THREAD_ID": "t-1", "TERM_PROGRAM": "tmux", "TMUX": "x",
                  "ANTHROPIC_BASE_URL": "http://127.0.0.1:1/h/g/"}          # (its model through ag's hook server)
         env = unittest.mock.patch.dict(os.environ, {"SHELL": "/bin/sh", "HOME": home, "ENV": "", **agent, **MINE})
@@ -105,22 +105,22 @@ class PlatformTest(HomeBase):
         self.type(b"echo s-$(stty size)-s\r")
         out.until(b"s-30 90-s")
 
-    def test_its_environment_is_the_platforms_less_galaxia_and_agents(self):
+    def test_its_environment_is_the_platforms_less_lighthouse_and_agents(self):
         out = self.stream()
         self.type(f"'{sys.executable}' -c 'import json, os; print(\"ENV:\" + json.dumps(dict(os.environ)))'\r".encode())
         got = re.search(rb"\nENV:(\{.*\})\r\n", out.until(re.compile(rb"\nENV:\{.*\}\r\n")))
         env = json.loads(got.group(1))
         # what the app takes out of what the platform runs in: shell.DROPPED -- the agent session the platform was
-        # started in (above, among it), what Lighthouse set for the app's process (GALAXIA_APP, ...) --, an
+        # started in (above, among it), what Lighthouse set for the app's process (LIGHTHOUSE_APP, ...) --, an
         # ANTHROPIC_BASE_URL pointed at ag's hook server, and Lighthouse's library, which it put first on PYTHONPATH
         self.assertEqual(sorted(set(env) & shell.DROPPED), [])
         self.assertNotIn("ANTHROPIC_BASE_URL", env)
         library = os.path.realpath(backend.LIBRARY)
         self.assertNotIn(library, [os.path.realpath(p) for p in env.get("PYTHONPATH", "").split(os.pathsep) if p])
-        # what it sets: a terminal's own; and the platform's home, `galaxia` on it (GALAXIA_HOME)
+        # what it sets: a terminal's own; and the platform's home, `lighthouse` on it (LIGHTHOUSE_HOME)
         self.assertEqual((env["TERM"], env["COLORTERM"], env["SHELL"], os.path.realpath(env["PWD"])),
                          ("xterm-256color", "truecolor", "/bin/sh", self.work))
-        self.assertEqual(env["GALAXIA_HOME"], self.home)
+        self.assertEqual(env["LIGHTHOUSE_HOME"], self.home)
         # and the rest is what the platform runs in, the user's own as they were -- what else is there is the
         # machine's: what a login shell's startup files add or change (/etc/profile orders PATH; Ubuntu's adds
         # XDG_DATA_DIRS), and what the platform keeps from its apps (a harness session's own variables)

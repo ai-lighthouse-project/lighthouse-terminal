@@ -1,5 +1,5 @@
-"""Terminal's backend: a plain program written with galaxia_app (`setup(galaxia)`, `connect()`, `galaxia.run()`), its
-manifest's command (`python -m galaxia_terminal.backend`). Each instance is one shell (shell.py's Shell): the user's
+"""Terminal's backend: a plain program written with lighthouse_app (`setup(lighthouse)`, `connect()`, `lighthouse.run()`), its
+manifest's command (`python -m lighthouse_terminal.backend`). Each instance is one shell (shell.py's Shell): the user's
 login shell, started as the instance opens, in the instance's folder -- where a new agent there would start, as the page
 opens one -- in a pseudo-terminal of its own. Its panel reads what it prints, types into it and sizes it:
 
@@ -18,7 +18,7 @@ opens one -- in a pseudo-terminal of its own. Its panel reads what it prints, ty
 
 The shell is hung up, as a terminal window closed hangs up its own -- it and every process of its session (shell.py's
 Shell): what is deaf to the hang-up runs on -- when its instance closes, and when the app's process ends (after
-`galaxia.run()`, or on SIGTERM). When it exits by itself, cleanly (status 0), the app closes its instance
+`lighthouse.run()`, or on SIGTERM). When it exits by itself, cleanly (status 0), the app closes its instance
 (`instances.close`, protocol 1.3) where the platform offers it, as a terminal window closes on a clean exit; else (a
 failure: another status, or a signal), and on a platform without it, the instance stays, its panel showing how the
 shell ended, with Start again. A task closed (the instance put to sleep) leaves it running: it comes back as it was."""
@@ -29,15 +29,15 @@ import threading
 import time
 from typing import Any, Dict, Optional
 
-import galaxia_app
-from galaxia_app import GalaxiaError, Invalid, Response, connect
+import lighthouse_app
+from lighthouse_app import LighthouseError, Invalid, Response, connect
 
 from . import shell as shells
 
 #: The app's own folder (its app.toml's): its environment, if it has one, is <it>/.venv.
 APP_FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-#: The folder the galaxia_app it runs on is in: what Lighthouse puts first on PYTHONPATH for an app on its own Python.
-LIBRARY = os.path.dirname(os.path.dirname(os.path.abspath(galaxia_app.__file__)))
+#: The folder the lighthouse_app it runs on is in: what Lighthouse puts first on PYTHONPATH for an app on its own Python.
+LIBRARY = os.path.dirname(os.path.dirname(os.path.abspath(lighthouse_app.__file__)))
 #: The call that closes an instance (protocol 1.3), used only where the platform says it serves it.
 CLOSE = "instances.close"
 WAIT = 25.0                       # seconds a stream waits for output before it looks again whether it is still read
@@ -98,8 +98,8 @@ class Terminal:
     """The app's shells, one per open instance, by its id (module doc). `environ`: what each shell's environment is made
     from (shell.py's `environment`): the app process's, as it started."""
 
-    def __init__(self, galaxia: Any, environ: Optional[Dict[str, str]] = None):
-        self.galaxia = galaxia
+    def __init__(self, lighthouse: Any, environ: Optional[Dict[str, str]] = None):
+        self.lighthouse = lighthouse
         self.environ = dict(os.environ if environ is None else environ)
         self.lock = threading.Lock()
         self.shells: Dict[str, shells.Shell] = {}
@@ -175,31 +175,31 @@ class Terminal:
         with self.lock:
             if self.shells.get(here.instance.id) is not s:
                 return
-        close = getattr(here.instances, "close", None) if self.galaxia.has(CLOSE) else None
+        close = getattr(here.instances, "close", None) if self.lighthouse.has(CLOSE) else None
         if close is None:
             return
         try:
             close()
-        except GalaxiaError:
+        except LighthouseError:
             pass                                 # refused, or the platform gone: its panel shows it exited
 
 
-def setup(galaxia: Any, environ: Optional[Dict[str, str]] = None) -> Terminal:
-    """Terminal's handlers registered on `galaxia` (module doc) -> its Terminal, whose `end_all()` the program calls as
+def setup(lighthouse: Any, environ: Optional[Dict[str, str]] = None) -> Terminal:
+    """Terminal's handlers registered on `lighthouse` (module doc) -> its Terminal, whose `end_all()` the program calls as
     it ends."""
-    terminal = Terminal(galaxia, environ)
+    terminal = Terminal(lighthouse, environ)
 
-    @galaxia.instances.on_open
+    @lighthouse.instances.on_open
     def opened(here, args):
         s = terminal.start(here)
         shown = tilde(s.cwd)                      # its title: the folder's own name, as the page's list named a shell's
         return {"title": shown.rstrip(os.sep).rsplit(os.sep, 1)[-1] or shown}
 
-    @galaxia.instances.on_close
+    @lighthouse.instances.on_close
     def closed(here):
         terminal.close(here)
 
-    @galaxia.requests.get("out")
+    @lighthouse.requests.get("out")
     def out(here, query):
         s = terminal.of(here, _int(query.get("cols"), 0), _int(query.get("rows"), 0))
         with terminal.lock:
@@ -209,7 +209,7 @@ def setup(galaxia: Any, environ: Optional[Dict[str, str]] = None) -> Terminal:
         since = max(0, _int(query.get("since"), 0)) if mine else 0
         return Response.stream(Follow(s, since, {"shell": s.id, "path": tilde(s.cwd), "fresh": fresh}, anew=not mine))
 
-    @galaxia.requests.post("in", raw=True)
+    @lighthouse.requests.post("in", raw=True)
     def typed(here, data):
         s = terminal.of(here)
         try:
@@ -218,7 +218,7 @@ def setup(galaxia: Any, environ: Optional[Dict[str, str]] = None) -> Terminal:
             return {"exited": s.exited}
         return {}
 
-    @galaxia.requests.post("size")
+    @lighthouse.requests.post("size")
     def size(here, body):
         if not isinstance(body, dict):
             raise Invalid("size: {cols, rows}")
@@ -232,7 +232,7 @@ def setup(galaxia: Any, environ: Optional[Dict[str, str]] = None) -> Terminal:
             return {"exited": s.exited}
         return {"cols": cols, "rows": rows}
 
-    @galaxia.requests.post("start")
+    @lighthouse.requests.post("start")
     def again(here, body):
         body = body if isinstance(body, dict) else {}
         s = terminal.start(here, _int(body.get("cols"), SIZE[0]) or SIZE[0], _int(body.get("rows"), SIZE[1]) or SIZE[1])
@@ -242,14 +242,14 @@ def setup(galaxia: Any, environ: Optional[Dict[str, str]] = None) -> Terminal:
 
 
 def main() -> None:
-    galaxia = connect()
-    terminal = setup(galaxia)
+    lighthouse = connect()
+    terminal = setup(lighthouse)
 
     def stopped(signum, frame):                  # SIGTERM (the platform's, after its stdin was closed): run's end
         raise SystemExit(128 + signum)
     signal.signal(signal.SIGTERM, stopped)
     try:
-        galaxia.run()                            # served until the platform closes the connection
+        lighthouse.run()                            # served until the platform closes the connection
     finally:
         terminal.end_all()
 

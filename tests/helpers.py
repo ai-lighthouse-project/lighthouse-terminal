@@ -137,7 +137,7 @@ class TempHome(unittest.TestCase):
 
     def setUp(self):
         super().setUp()
-        self.dir = os.path.realpath(tempfile.mkdtemp(prefix="galaxia-terminal-"))
+        self.dir = os.path.realpath(tempfile.mkdtemp(prefix="lighthouse-terminal-"))
         self.addCleanup(shutil.rmtree, self.dir, True)
         self.home_dir = os.path.join(self.dir, "home")
         self.work = os.path.join(self.dir, "work")

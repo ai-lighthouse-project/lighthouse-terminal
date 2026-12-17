@@ -7,19 +7,19 @@ runs on; open it again and it draws what the shell printed. Close the Terminal a
 everything it runs, as a terminal window's is. It has no tools and tells agents nothing: it is yours.
 
 An app of [Lighthouse](https://github.com/ai-lighthouse-project/lighthouse) (`app.toml`: what it is, what it may do). Its backend is the
-Python package `galaxia_terminal` (`python -m galaxia_terminal.backend`), its panel `panel/`.
+Python package `lighthouse_terminal` (`python -m lighthouse_terminal.backend`), its panel `panel/`.
 
 ## How it works
 
 Each instance is one shell. The backend starts it as the instance opens -- your login shell (`$SHELL`, else your
 account's), as a login shell, in the instance's folder, in a pseudo-terminal of its own -- in the environment the app
 was started in, less what ties it to Lighthouse or to an agent: Lighthouse's own variables for the app's process
-(`GALAXIA_APP`, ...) and the paths it put first for it, an agent's (`GALAXIA_AGENT`, `GALAXIA_PLATFORM`), a harness
-session's (Claude Code's, `CODEX_THREAD_ID`), and the platform's own terminal's (`galaxia_terminal/shell.py`; its
+(`LIGHTHOUSE_APP`, ...) and the paths it put first for it, an agent's (`LIGHTHOUSE_AGENT`, `LIGHTHOUSE_PLATFORM`), a harness
+session's (Claude Code's, `CODEX_THREAD_ID`), and the platform's own terminal's (`lighthouse_terminal/shell.py`; its
 tests check a real platform's app process passes a shell nothing of Lighthouse's, and nothing of yours is lost). It keeps
 the last 512 KB the shell printed, so a panel that comes back draws it.
 
-The panel reads what the shell prints as a stream of frames (`galaxia.stream`), sends what you type or paste as bytes,
+The panel reads what the shell prints as a stream of frames (`lighthouse.stream`), sends what you type or paste as bytes,
 and its size as it changes. Out of sight (a tab not shown) it lets its stream go, and reads on from where it was when
 shown again. Esc, and Ctrl keys a shell uses, are the shell's; the platform's own keys (⌃Tab, and ⌘ keys the terminal
 leaves alone) go to the platform.
@@ -40,7 +40,7 @@ A venv with Lighthouse and this app installed (Python 3.11 or newer), and the pa
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install "galaxia @ git+https://github.com/ai-lighthouse-project/lighthouse"   # or: pip install -e ../Lighthouse
+pip install "ai-lighthouse @ git+https://github.com/ai-lighthouse-project/lighthouse"   # or: pip install -e ../Lighthouse
 pip install -e .
 corepack pnpm install --frozen-lockfile
 corepack pnpm exec playwright install chromium firefox webkit
@@ -48,7 +48,7 @@ corepack pnpm exec playwright install chromium firefox webkit
 
 Lighthouse installed with `-e` from a checkout builds its platform's page when the platform first starts; build it once
 before the browser tests: `node build.mjs` in the Lighthouse checkout. To try the app in a platform of your
-own, add the folder holding this one to `GALAXIA_APPS_PATH` and restart the platform.
+own, add the folder holding this one to `LIGHTHOUSE_APPS_PATH` and restart the platform.
 
 The panel's terminal is xterm.js and its add-ons (fit, WebGL, web links), at the versions in `package.json` -- xterm.js
 the one Lighthouse's own page uses -- bundled into `panel/vendor/` and committed. After changing one, build it again and
@@ -60,16 +60,16 @@ corepack pnpm build
 
 ## Test
 
-With the venv active (Lighthouse's `galaxia/testing/README.md` says how each works):
+With the venv active (Lighthouse's `lighthouse/testing/README.md` says how each works):
 
 ```sh
 python -m unittest discover -s tests                                              # its Python tests
-python -m galaxia_app.conformance --app . -- python -m galaxia_terminal.backend   # its backend against the protocol
-python -m galaxia.testing.lint_panels                                             # its panel, linted
+python -m lighthouse_app.conformance --app . -- python -m lighthouse_terminal.backend   # its backend against the protocol
+python -m lighthouse.testing.lint_panels                                             # its panel, linted
 corepack pnpm e2e                                                                 # its browser tests: Chromium, Firefox, WebKit
 ```
 
-`corepack pnpm e2e --project=firefox` runs one engine; `GALAXIA_E2E_PORT` sets the test platform's port. The Python
+`corepack pnpm e2e --project=firefox` runs one engine; `LIGHTHOUSE_E2E_PORT` sets the test platform's port. The Python
 tests run plain `/bin/sh` shells in homes of their own; the browser tests run your own login shell.
 
 ## CI
@@ -78,9 +78,9 @@ tests run plain `/bin/sh` shells in homes of their own; the browser tests run yo
 Lighthouse branch if given), and checks the panel's bundle is built from `package.json`'s versions. Lighthouse's repository
 is private, so CI checks it out with a deploy key:
 
-1. `ssh-keygen -t ed25519 -N "" -C galaxia-terminal-ci -f galaxia_deploy_key`
-2. In ai-lighthouse-project/lighthouse, Settings > Deploy keys: add `galaxia_deploy_key.pub`, read-only.
-3. Here, Settings > Secrets and variables > Actions: a secret `GALAXIA_DEPLOY_KEY` holding `galaxia_deploy_key` (the
+1. `ssh-keygen -t ed25519 -N "" -C lighthouse-terminal-ci -f lighthouse_deploy_key`
+2. In ai-lighthouse-project/lighthouse, Settings > Deploy keys: add `lighthouse_deploy_key.pub`, read-only.
+3. Here, Settings > Secrets and variables > Actions: a secret `GALAXIA_DEPLOY_KEY` holding `lighthouse_deploy_key` (the
    private key). Then delete both files.
 
 With the secret missing, a run says so in a notice and runs no tests.
